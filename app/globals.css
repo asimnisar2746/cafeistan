@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Lato:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --tea-brown:      #6b4f4f;
+  --tea-brown-dark: #4a3030;
+  --tea-green:      #3a5a40;
+  --tea-cream:      #f5ede0;
+  --tea-gold:       #c9a84c;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--tea-cream);
+  color: var(--tea-brown-dark);
+  font-family: 'Lato', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--tea-cream); }
+::-webkit-scrollbar-thumb { background: var(--tea-brown); border-radius: 3px; }
+
+/* ── Horizontal product scroll track ───────────────────────── */
+.products-scroll {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.products-scroll::-webkit-scrollbar       { height: 4px; }
+.products-scroll::-webkit-scrollbar-thumb { background: var(--tea-gold); border-radius: 2px; }
+.products-scroll > * {
+  flex: 0 0 min(320px, 82vw);
+  scroll-snap-align: start;
+}
+
+/* On desktop ≥1024px show as a 3-col grid (no scroll for 3 items) */
+@media (min-width: 1024px) {
+  .products-scroll.three-or-fewer {
+    overflow-x: visible;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    scroll-snap-type: none;
+  }
+  .products-scroll.three-or-fewer > * {
+    flex: none;
+  }
+  /* If more than 3 cards are added, revert to scroll on desktop too */
+  .products-scroll.many-cards {
+    overflow-x: auto;
+    display: flex;
+  }
+}
+
+/* ── Component helpers ──────────────────────────────────────── */
+@layer components {
+  .section-heading {
+    @apply font-display text-4xl md:text-5xl text-tea-brown-dark;
+  }
+  .btn-primary {
+    @apply bg-tea-green text-tea-cream font-body font-bold tracking-widest uppercase text-sm
+           px-8 py-4 transition-all duration-300
+           hover:bg-tea-green-dark hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-ghost {
+    @apply border border-tea-cream/30 text-tea-cream font-body font-bold tracking-widest uppercase text-sm
+           px-8 py-4 transition-all duration-300
+           hover:border-tea-gold hover:text-tea-gold;
+  }
+  .input-field {
+    @apply w-full bg-white border border-tea-cream-dark px-4 py-3
+           font-body text-sm text-tea-brown-dark placeholder:text-tea-brown/50
+           focus:outline-none focus:border-tea-green transition-colors duration-200;
+  }
+  .card-tea {
+    @apply bg-white border border-tea-cream-dark shadow-sm
+           transition-all duration-500 hover:shadow-xl hover:-translate-y-1;
+  }
+}
+
+/* ── Animation delays ───────────────────────────────────────── */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.opacity-0-init { opacity: 0; }
+
+/* ── Divider ────────────────────────────────────────────────── */
+.divider-leaf { display: flex; align-items: center; gap: 1rem; }
+.divider-leaf::before,
+.divider-leaf::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #c9a84c, transparent);
+}
+
+/* ── Toast ──────────────────────────────────────────────────── */
+@keyframes slideInRight  { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
+.toast-enter { animation: slideInRight  0.4s ease forwards; }
+.toast-exit  { animation: slideOutRight 0.4s ease forwards; }
+
+/* ── Cart drawer ────────────────────────────────────────────── */
+.cart-overlay {
+  position: fixed; inset: 0; background: rgba(74,48,48,.4);
+  z-index: 40; backdrop-filter: blur(2px);
+  animation: fadeOverlay .25s ease forwards;
+}
+@keyframes fadeOverlay { from { opacity:0; } to { opacity:1; } }
+
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(420px, 100vw);
+  background: var(--tea-cream);
+  z-index: 50;
+  box-shadow: -8px 0 32px rgba(74,48,48,.15);
+  animation: slideDrawer .3s cubic-bezier(.34,1.2,.64,1) forwards;
+  display: flex; flex-direction: column;
+}
+@keyframes slideDrawer { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+/* ── Order modal ────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(74,48,48,.5);
+  z-index: 60; backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  animation: fadeOverlay .25s ease forwards;
+}
+.modal-box {
+  background: var(--tea-cream);
+  width: 100%; max-width: 480px; max-height: 90vh;
+  overflow-y: auto;
+  animation: popIn .35s cubic-bezier(.34,1.4,.64,1) forwards;
+}
+@keyframes popIn { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
